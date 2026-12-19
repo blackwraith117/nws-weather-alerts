@@ -1,0 +1,42 @@
+name: Weather Alerts Monitor
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      force_test:
+        description: "Send one test alert to ntfy and email"
+        required: false
+        default: "true"
+        type: string
+
+jobs:
+  check-weather:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore deduplication state
+        uses: actions/cache@v6
+        with:
+          path: state.json
+          key: weather-state-v1
+          restore-keys: |
+            weather-state-
+
+      - name: Check NWS API and send alerts
+        env:
+          NWS_USER_AGENT: ${{ secrets.NWS_USER_AGENT }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC_WEATHER }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS_WEATHER }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          FORCE_TEST: ${{ inputs.force_test || 'false' }}
+        run: python check_weather.py
