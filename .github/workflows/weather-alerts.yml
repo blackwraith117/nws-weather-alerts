@@ -2,7 +2,7 @@ name: Weather Alerts Monitor
 
 on:
   schedule:
-    - cron: "15 8,16 * * *"
+    - cron: "11 7,15 * * *"
       timezone: "America/Los_Angeles"
   workflow_dispatch:
     inputs:
